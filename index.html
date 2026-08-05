@@ -261,8 +261,49 @@
       if (equipoActual.has(id)) {
         $('#catalogo-aviso').text('Ese personaje ya está en tu equipo.').show();
         return;
-    }
-    
+      }
+
+      const personaje = catalogoPorId[id];
+      const $card = $(`
+          <div class="col">
+            <div class="card h-100">
+              <img src="${personaje.image}" class="card-img-top" alt="${personaje.name}">
+              <div class="card-body">
+                <h5 class="card-title">${personaje.name}</h5>
+                <p class="card-text small text-muted mb-2">
+                  ${personaje.status} · ${personaje.species}
+                </p>
+                <button
+                  type="button"
+                  class="btn btn-outline-primary btn-sm btn-ver-detalle"
+                  data-id="${personaje.id}">
+                  Ver detalle
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline-danger btn-sm btn-quitar"
+                  data-id="${personaje.id}">
+                  Quitar
+                </button>
+              </div>
+            </div>
+          </div>
+        `);
+
+        $('#mi-equipo').append($card);
+        $('#equipo-vacio').hide();
+        equipoActual.add(id);
+    });
+
+    $('#mi-equipo').on('click', '.btn-quitar', function () {
+      const id = $(this).data('id');
+
+      $(this).closest('.col').remove();
+      equipoActual.delete(id);
+
+      if (equipoActual.size === 0) {
+        $('#equipo-vacio').show();
+      }
     });
 
     // ==================================================================
