@@ -254,6 +254,10 @@
     $('#mi-equipo').on('click', '.btn-ver-detalle', function () {
       const id = $(this).data('id');
       const personaje = catalogoPorId[id];
+      const equipoActual = new Set();
+      
+      const modalDetalle = new bootstrap.Modal(document.getElementById('modalDetalle'));
+      modalDetalle.show();
 
       $('#modalDetalleTitulo').text(personaje.name);
       $('#modalDetalle-imagen')
@@ -263,39 +267,11 @@
       $('#modalDetalle-especie').text(personaje.species);
       $('#modalDetalle-origen').text(personaje.origin.name);
       $('#modalDetalle-ubicacion').text(personaje.location.name);
-      
-      const modal = new bootstrap.Modal(document.getElementById('modalDetalle'));
-      modal.show();
-    });
 
-    // ==================================================================
     // TODO 4 (bonus avanzado) — AJAX encadenado.
-    //
-    // personaje.origin.url (si no está vacío) es la URL completa a otro
-    // endpoint de la misma API con el detalle del planeta de origen. En
-    // el handler del TODO 2, antes de mostrar el modal, hacé un segundo
-    // $.ajax a esa URL y agregá el campo "type" o "dimension" de la
-    // respuesta en el modal. Esto practica encadenar dos llamadas AJAX
-    // (la segunda depende del resultado de la primera).
-    // ==================================================================
-
-    $('#mi-equipo').on('click', '.btn-ver-detalle', function () {
-      const id = $(this).data('id');
-      const personaje = catalogoPorId[id];
-      
-      $('#modalDetalleTitulo').text(personaje.name);
-      $('#modalDetalle-imagen')
-        .attr('src', personaje.image)
-        .attr('alt', personaje.name);
-      $('#modalDetalle-estado').text(personaje.status);
-      $('#modalDetalle-especie').text(personaje.species);
-      $('#modalDetalle-origen').text(personaje.origin.name);
-      $('#modalDetalle-ubicacion').text(personaje.location.name);
-
       if (!personaje.origin.url) {
         $('#modalDetalle-tipo-planeta').text('Desconocido');
-        const modal = new bootstrap.Modal(document.getElementById('modalDetalle'));
-        modal.show();
+        modalDetalle.show();
         return;
       }
 
@@ -313,10 +289,9 @@
           $('#modalDetalle-tipo-planeta').text('Error al cargar');
         })
         .always(() => {
-          const modal = new bootstrap.Modal(document.getElementById('modalDetalle'));
-          modal.show();
+          modalDetalle.show();
         });
-    });
+      });
   </script>
 </body>
 </html>
