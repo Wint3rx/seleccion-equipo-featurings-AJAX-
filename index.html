@@ -122,6 +122,7 @@
               <p class="mb-1"><strong>Origen:</strong> <span id="modalDetalle-origen"></span></p>
               <p class="mb-1"><strong>Última ubicación:</strong> <span id="modalDetalle-ubicacion"></span></p>
               <!-- TODO 4 (bonus): agregar aquí el tipo de planeta/dimensión de origen -->
+              <p class="mb-1"><strong>Tipo de planeta:</strong> <span id="modalDetalle-tipo-planeta"></span></p>
             </div>
           </div>
         </div>
@@ -191,79 +192,21 @@
 
     cargarCatalogo();
 
-    // TODO 1 (obligatorio) — Agregar personajes al equipo.
+    // TODO 1 (obligatorio) — Agregar personajes al equipo. y TODO 3 — No permitir duplicados.
     $('#btn-agregar').on('click', function () {
       const $marcados = $('#catalogo-lista input:checked');
 
         $marcados.each(function () {
           const id = $(this).val();
-          const personaje = catalogoPorId[id];
 
-        // HTML de la card de Bootstrap
-        const $card = $(`
-          <div class="col">
-            <div class="card h-100">
-              <img src="${personaje.image}" class="card-img-top" alt="${personaje.name}">
-              <div class="card-body">
-                <h5 class="card-title">${personaje.name}</h5>
-                <p class="card-text small text-muted mb-2">
-                  ${personaje.status} · ${personaje.species}
-                </p>
-                <button
-                  type="button"
-                  class="btn btn-outline-primary btn-sm btn-ver-detalle"
-                  data-id="${personaje.id}">
-                  Ver detalle
-                </button>
-              </div>
-            </div>
-          </div>
-        `);
-
-        $('#mi-equipo').append($card);
-        $('#equipo-vacio').hide();
-        });
-    });
-
-    // TODO 2 (obligatorio) — Abrir el modal de detalle.
-    $('#mi-equipo').on('click', '.btn-ver-detalle', function () {
-      const id = $(this).data('id');
-      const personaje = catalogoPorId[id];
-
-      $('#modalDetalleTitulo').text(personaje.name);
-      $('#modalDetalle-imagen')
-        .attr('src', personaje.image)
-        .attr('alt', personaje.name);
-      $('#modalDetalle-estado').text(personaje.status);
-      $('#modalDetalle-especie').text(personaje.species);
-      $('#modalDetalle-origen').text(personaje.origin.name);
-      $('#modalDetalle-ubicacion').text(personaje.location.name);
-      
-      const modal = new bootstrap.Modal(document.getElementById('modalDetalle'));
-      modal.show();
-    });
-
-    // ==================================================================
-    // TODO 3 (casa) — No permitir duplicados.
-    //
-    // Usando el Set "equipoActual" declarado arriba: antes de agregar un
-    // personaje en el TODO 1, si su id ya está en equipoActual, saltarlo
-    // y avisar en #catalogo-aviso (por ejemplo: "Ese personaje ya está en
-    // tu equipo"). Si lo agregás, sumá su id al Set.
-    //
-    // Agregá también un botón "Quitar" en cada card (delegado igual que
-    // en el TODO 2) que la elimine del DOM y del Set, y vuelva a mostrar
-    // #equipo-vacio si el equipo queda en cero personajes.
-    // ==================================================================
-
-    $marcados.each(function () {
-      const id = $(this).val();
-      if (equipoActual.has(id)) {
+        if (equipoActual.has(id)) {
         $('#catalogo-aviso').text('Ese personaje ya está en tu equipo.').show();
         return;
       }
 
       const personaje = catalogoPorId[id];
+
+      // HTML de la card de Bootstrap
       const $card = $(`
           <div class="col">
             <div class="card h-100">
@@ -293,6 +236,7 @@
         $('#mi-equipo').append($card);
         $('#equipo-vacio').hide();
         equipoActual.add(id);
+        });
     });
 
     $('#mi-equipo').on('click', '.btn-quitar', function () {
@@ -306,6 +250,24 @@
       }
     });
 
+    // TODO 2 (obligatorio) — Abrir el modal de detalle.
+    $('#mi-equipo').on('click', '.btn-ver-detalle', function () {
+      const id = $(this).data('id');
+      const personaje = catalogoPorId[id];
+
+      $('#modalDetalleTitulo').text(personaje.name);
+      $('#modalDetalle-imagen')
+        .attr('src', personaje.image)
+        .attr('alt', personaje.name);
+      $('#modalDetalle-estado').text(personaje.status);
+      $('#modalDetalle-especie').text(personaje.species);
+      $('#modalDetalle-origen').text(personaje.origin.name);
+      $('#modalDetalle-ubicacion').text(personaje.location.name);
+      
+      const modal = new bootstrap.Modal(document.getElementById('modalDetalle'));
+      modal.show();
+    });
+
     // ==================================================================
     // TODO 4 (bonus avanzado) — AJAX encadenado.
     //
@@ -316,18 +278,45 @@
     // respuesta en el modal. Esto practica encadenar dos llamadas AJAX
     // (la segunda depende del resultado de la primera).
     // ==================================================================
-  </script>
 
-  <!--
-    Puntos para discutir en clase al cerrar el ejercicio:
-    - El catálogo se pidió UNA vez y quedó en memoria (catalogoPorId);
-      no hace falta volver a pedirle nada a la API para renderizar cards
-      ni para llenar el modal — esa es la ventaja de guardar los datos.
-    - El TODO 2 es la trampa típica: Bootstrap 5 rompió compatibilidad
-      con el plugin jQuery de modales que existía en Bootstrap 4.
-    - El TODO 3 muestra por qué a veces conviene guardar un id en un Set
-      además de tenerlo en el DOM: es más simple preguntar
-      "equipoActual.has(id)" que recorrer el DOM buscando duplicados.
-  -->
+    $('#mi-equipo').on('click', '.btn-ver-detalle', function () {
+      const id = $(this).data('id');
+      const personaje = catalogoPorId[id];
+      
+      $('#modalDetalleTitulo').text(personaje.name);
+      $('#modalDetalle-imagen')
+        .attr('src', personaje.image)
+        .attr('alt', personaje.name);
+      $('#modalDetalle-estado').text(personaje.status);
+      $('#modalDetalle-especie').text(personaje.species);
+      $('#modalDetalle-origen').text(personaje.origin.name);
+      $('#modalDetalle-ubicacion').text(personaje.location.name);
+
+      if (!personaje.origin.url) {
+        $('#modalDetalle-tipo-planeta').text('Desconocido');
+        const modal = new bootstrap.Modal(document.getElementById('modalDetalle'));
+        modal.show();
+        return;
+      }
+
+      $('#modalDetalle-tipo-planeta').text('Cargando...');
+
+      $.ajax({
+        url: personaje.origin.url,
+        method: 'GET',
+        dataType: 'json'
+      })
+        .done((planeta) => {
+          $('#modalDetalle-tipo-planeta').text(planeta.type || planeta.dimension || 'Desconocido');
+        })
+        .fail(() => {
+          $('#modalDetalle-tipo-planeta').text('Error al cargar');
+        })
+        .always(() => {
+          const modal = new bootstrap.Modal(document.getElementById('modalDetalle'));
+          modal.show();
+        });
+    });
+  </script>
 </body>
 </html>
